@@ -80,6 +80,8 @@ expect puzzle_input |> parse_input()? |> solve_part_one
 
 solve_part_two : List(RainbowIndex) -> U64
 solve_part_two = |program| {
+	# apparently you can just sort it instead of doing this 😥
+
 	var $current = RainbowIndex.(0)
 	var $total_distance = 0
 	var $color_counts = Util.frequencies(program)
