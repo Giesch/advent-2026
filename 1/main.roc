@@ -1,3 +1,7 @@
+app [main!] { shared: "../shared/package.roc" }
+
+import shared.Util
+
 import "./input.txt" as puzzle_input : Str
 
 main! : List(Str) => Try({}, _)
@@ -19,28 +23,16 @@ parse_input = |input|
 
 solve_part_one : List(U64) -> Try(U64, _)
 solve_part_one = |ids| {
-	ids_to_counts = frequencies(ids)
+	ids_to_counts = Util.frequencies(ids)
 	ids_to_counts.to_list().sort_by_reversed(|entry| entry.1)
 		|> product_of_first_three
 }
 
 solve_part_two : List(U64) -> Try(U64, _)
 solve_part_two = |ids| {
-	ids_to_counts = frequencies(ids)
+	ids_to_counts = Util.frequencies(ids)
 	ids_to_counts.to_list().sort_by(|entry| entry.1)
 		|> product_of_first_three
-}
-
-item.Eq : where [item.is_eq : item, item -> Bool]
-
-item.Hash : where [item.to_hash : item, Hasher -> Hasher]
-
-frequencies : List(item) -> Dict(item, U64) where [item.Eq, item.Hash]
-frequencies = |ids| {
-	increment = |found| found.map_ok(|v| v + 1).on_err(|_| Ok(1))
-	update_counts = |counts, item| counts.update(item, increment)
-
-	ids.fold(Dict.empty(), update_counts)
 }
 
 product_of_first_three : List((U64, U64)) -> Try(U64, [IterWasEmpty])
