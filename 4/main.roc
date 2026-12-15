@@ -90,7 +90,8 @@ Color := [Red, Orange, Yellow, Green, Blue, Violet].{
 
 shortest_repeated_prefix : List(DamagedColor) -> U64
 shortest_repeated_prefix = |colors| {
-	prefix_len_works : U64 -> Bool
+	# requires than `len` be less than `colors.len()`
+	prefix_len_works : U64 -> Try(Bool, [OutOfBounds])
 	prefix_len_works = |len| {
 		# check if any index has conflicting requirements
 		$requirements : List(DamagedColor)
@@ -98,26 +99,27 @@ shortest_repeated_prefix = |colors| {
 
 		for (colors_index, color) in colors.iter().with_index() {
 			i = colors_index.mod_by(len)
-			requirement = $requirements.get(i) ?? crash "unreachable"
+			requirement = $requirements.get(i)?
+
 			match (requirement, color) {
-				(Ok(r), Ok(c)) if r != c => return False
+				(Ok(r), Ok(c)) if r != c => return Ok(False) # mismatch
 
 				(Ok(_), Ok(_)) => {} # matching requirement
 				(Err(_), Err(_)) => {} # still wild
 				(Ok(_), Err(_)) => {} # set; but no conflict
 
 				(_, Ok(new_requirement)) => {
-					$requirements = $requirements.set(i, Ok(new_requirement))
-						?? crash "unreachable"
+					$requirements = $requirements.set(i, Ok(new_requirement))?
 				}
 			}
 		}
 
-		True
+		Ok(True)
 	}
 
 	for len in 1..<colors.len() {
-		if (prefix_len_works(len)) return len
+		it_works = prefix_len_works(len) ?? crash "unreachable"
+		if (it_works) return len
 	}
 
 	colors.len()
