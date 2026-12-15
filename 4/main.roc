@@ -33,12 +33,10 @@ expect
 		|> solve_part_one
 		== 16
 
-# # FIXME this passes but is wrong (too low)
-# expect
-# 	puzzle_input
-# 		|> parse_input()?
-# 		|> solve_part_one
-# 		== 7242
+expect puzzle_input
+	|> parse_input()?
+	|> solve_part_one
+	== 7984
 
 DamagedColor : Try(Color, [Damaged])
 
@@ -90,7 +88,7 @@ shortest_repeated_prefix = |colors| {
 		}
 	}
 
-	0
+	colors.len()
 }
 
 ## test helper
