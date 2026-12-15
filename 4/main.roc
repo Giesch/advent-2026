@@ -7,8 +7,8 @@ main! = |_args| {
 	part_one = solve_part_one(input)
 	echo!("Part One: ${part_one.to_str()}\n")
 
-	# part_two = solve_part_two(input)
-	# echo!("Part Two: ${part_two.to_str()}\n")
+	part_two = solve_part_two(input)
+	echo!("Part Two: ${part_two.to_str()}\n")
 
 	Ok({})
 }
@@ -38,6 +38,34 @@ expect puzzle_input
 	|> solve_part_one
 	== 7984
 
+solve_part_two : List(List(DamagedColor)) -> U64
+solve_part_two = |barcodes|
+	barcodes.join() |> shortest_repeated_prefix
+
+expect
+	\\rro??
+	\\?g
+	\\?g???
+	\\??r?????
+	\\??g?
+	\\??
+	\\yy?v?o
+	\\???v
+	\\b?g??
+	\\?y??v?or
+	\\????r?o
+	\\??
+	\\?????
+	\\?r??v?r
+		|> parse_input()?
+		|> solve_part_two
+		== 16
+
+expect puzzle_input
+	|> parse_input()?
+	|> solve_part_two
+	== 1999
+
 DamagedColor : Try(Color, [Damaged])
 
 Color := [Red, Orange, Yellow, Green, Blue, Violet].{
@@ -62,30 +90,34 @@ Color := [Red, Orange, Yellow, Green, Blue, Violet].{
 
 shortest_repeated_prefix : List(DamagedColor) -> U64
 shortest_repeated_prefix = |colors| {
-	check_prefix : List(Color) -> Bool
-	check_prefix = |prefix| {
-		for c in 0..<colors.len() {
-			p = c.mod_by(prefix.len())
-			expected = prefix.get(p) ?? crash "unreachable"
-			damaged_color = colors.get(c) ?? crash "unreachable"
-			match damaged_color {
-				Ok(actual) if (actual != expected) =>
-					return False
-				Ok(_) => {}
-				Err(Damaged) => {}
+	prefix_len_works : U64 -> Bool
+	prefix_len_works = |len| {
+		# check if any index has conflicting requirements
+		$requirements : List(DamagedColor)
+		var $requirements = List.repeat(Err(Damaged), colors.len())
+
+		for (colors_index, color) in colors.iter().with_index() {
+			i = colors_index.mod_by(len)
+			requirement = $requirements.get(i) ?? crash "unreachable"
+			match (requirement, color) {
+				(Ok(r), Ok(c)) if r != c => return False
+
+				(Ok(_), Ok(_)) => {} # matching requirement
+				(Err(_), Err(_)) => {} # still wild
+				(Ok(_), Err(_)) => {} # set; but no conflict
+
+				(_, Ok(new_requirement)) => {
+					$requirements = $requirements.set(i, Ok(new_requirement))
+						?? crash "unreachable"
+				}
 			}
 		}
 
 		True
 	}
 
-	# TODO there has to be a more efficient way to do this
-	# even if it's just caching
 	for len in 1..<colors.len() {
-		damaged_prefix = colors.take_first(len)
-		for prefix in possible_variants(damaged_prefix) {
-			if (check_prefix(prefix)) return len
-		}
+		if (prefix_len_works(len)) return len
 	}
 
 	colors.len()
@@ -104,50 +136,3 @@ expect "o??v???y" |> has_shortest_repeated_prefix_of(5)
 expect "??bg?v??" |> has_shortest_repeated_prefix_of(4)
 expect "??b?????" |> has_shortest_repeated_prefix_of(1)
 expect "???" |> has_shortest_repeated_prefix_of(1)
-
-possible_variants : List(DamagedColor) -> List(List(Color))
-possible_variants = |sequence| {
-	var $variants = [[]]
-
-	for damaged_color in sequence {
-		next_options = damaged_color.map_ok(List.single) ?? Color.all
-
-		var $new_variants = []
-		for option in next_options {
-			for existing_variant in $variants {
-				new_variant = existing_variant.append(option)
-				$new_variants = $new_variants.append(new_variant)
-			}
-		}
-
-		$variants = $new_variants
-	}
-
-	$variants
-}
-
-expect possible_variants([]) == [[]]
-expect possible_variants([Err(Damaged)]) == [
-	[Red],
-	[Orange],
-	[Yellow],
-	[Green],
-	[Blue],
-	[Violet],
-]
-expect possible_variants([Ok(Red), Err(Damaged)]) == [
-	[Red, Red],
-	[Red, Orange],
-	[Red, Yellow],
-	[Red, Green],
-	[Red, Blue],
-	[Red, Violet],
-]
-expect possible_variants([Err(Damaged), Ok(Red)]) == [
-	[Red, Red],
-	[Orange, Red],
-	[Yellow, Red],
-	[Green, Red],
-	[Blue, Red],
-	[Violet, Red],
-]
