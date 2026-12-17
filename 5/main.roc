@@ -8,7 +8,21 @@ main! = |_args| {
 Digit := U8.{
 	from_numeral : Numeral -> Try(Digit, [InvalidNumeral(Str)])
 	from_numeral = |num| {
-		crash "TODO"
+		if num.digits_after_pt_count() > 0 {
+			return Err(InvalidNumeral("a Digit cannot have a floating point"))
+		}
+
+		if num.is_negative() {
+			return Err(InvalidNumeral("a Digit cannot be negative"))
+		}
+
+		digit = match num.digits_before_pt() {
+			[] => 0
+			[d] if d <= 9 => d
+			_ => return Err(InvalidNumeral("a Digit must be between 0 and 9"))
+		}
+
+		Ok(Digit.(digit))
 	}
 }
 
