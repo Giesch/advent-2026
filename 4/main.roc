@@ -105,10 +105,10 @@ shortest_repeated_prefix = |colors| {
 				(Ok(r), Ok(c)) if r != c => return Ok(False) # mismatch
 
 				(Ok(_), Ok(_)) => {} # matching requirement
-				(Err(_), Err(_)) => {} # still wild
-				(Ok(_), Err(_)) => {} # set; but no conflict
+				(Err(Damaged), Err(Damaged)) => {} # still wild
+				(Ok(_), Err(Damaged)) => {} # set; but no conflict
 
-				(_, Ok(new_requirement)) => {
+				(Err(Damaged), Ok(new_requirement)) => {
 					$requirements = $requirements.set(i, Ok(new_requirement))?
 				}
 			}
