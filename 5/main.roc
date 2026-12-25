@@ -7,11 +7,15 @@ main! = |_args| {
 	part_one = solve_part_one(input)
 	echo!("Part One: ${part_one.to_str()}\n")
 
+	part_two = solve_part_two(input)
+	echo!("Part Two: ${part_two.to_str()}\n")
+
 	Ok({})
 }
 
 Digit := U8.{
 	is_eq : _
+	to_hash : _
 
 	from_numeral : Numeral -> Try(Digit, [InvalidNumeral(Str)])
 	from_numeral = |num| {
@@ -55,6 +59,7 @@ Button := [
 	Backspace,
 ].{
 	is_eq : _
+	to_hash : _
 
 	parse : Str -> Try(Button, _)
 	parse = |str| {
@@ -83,6 +88,9 @@ Screen := List(Digit).{
 
 	zero : Screen
 	zero = Screen.([0])
+
+	width : Screen -> U64
+	width = |Screen.(digits)| digits.len()
 
 	value : Screen -> U64
 	value = |Screen.(digits)| {
@@ -175,7 +183,7 @@ solve_part_one = |buttons| {
 	opening_move : Button -> Bool
 	opening_move = |button| match button {
 		PushDigit(_) => True
-		ReplaceDigits(0.Digit, _) => True
+		ReplaceDigits(0, _) => True
 		_ => False
 	}
 
@@ -190,11 +198,11 @@ solve_part_one = |buttons| {
 	var $states = $paths.map(|(_path, screen)| screen) |> Set.from_list
 
 	for _additional_step in 1..<3 {
-		$paths = $paths.join_map(
-			|(path, screen)| {
-				buttons.map(|button| (path.append(button), screen.push_button(button)))
-			},
-		)
+		expand_button_chain : (List(Button), Screen) -> List((List(Button), Screen))
+		expand_button_chain = |(path, screen)|
+			buttons.map(|button| (path.append(button), screen.push_button(button)))
+
+		$paths = $paths.join_map(expand_button_chain)
 		$states = $paths.map(|(_path, screen)| screen) |> Set.from_list
 	}
 
@@ -218,3 +226,41 @@ expect example
 	|> parse_input()?
 	|> solve_part_one
 	== 4268
+
+solve_part_two : List(Button) -> U64
+solve_part_two = |buttons| {
+	## whether a button can initiate a chain by changing a zero to a non-zero
+	opening_move : Button -> Bool
+	opening_move = |button| match button {
+		PushDigit(_) => True
+		ReplaceDigits(0.Digit, _) => True
+		_ => False
+	}
+
+	$states : Set(Screen)
+	var $states = buttons
+		.keep_if(opening_move)
+		.map(|button| Screen.zero.push_button(button))
+		|> Set.from_list
+
+	push_all_the_buttons = |screen|
+		buttons.map(|button| screen.push_button(button))
+
+	var $last_count = 0.U64
+	while $states.len() > $last_count {
+		$last_count = $states.len()
+
+		# TODO replace this with Iter.join_map on newer roc compiler
+		$states = $states.to_list()
+			.join_map(push_all_the_buttons)
+			.keep_if(|screen| screen.width() <= 4)
+			|> Set.from_list
+	}
+
+	$states.iter().map(Screen.value).sum()
+}
+
+expect example
+	|> parse_input()?
+	|> solve_part_two
+	== 35332647
