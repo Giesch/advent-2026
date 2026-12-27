@@ -41,8 +41,10 @@ Graph := {
 	border_nodes : Graph -> Set(U64)
 	border_nodes = |graph| {
 		is_border = |node| {
-			count = graph.edges.keep_if(|(from, to)| from == node or to == node).len()
-			count < 4
+			edges_out = graph.edges
+				.keep_if(|(from, to)| from == node or to == node)
+				.len()
+			edges_out < 4
 		}
 
 		graph.nodes.keep_if(is_border)
@@ -52,9 +54,12 @@ Graph := {
 	neighbors = |graph, node| {
 		edge_to_neighbor : (U64, U64) -> Try(U64, [NotNeighbor])
 		edge_to_neighbor = |(from, to)|
-			if (from == node) Ok(to)
-			else if (to == node) Ok(from)
-			else Err(NotNeighbor)
+			if (from == node)
+				Ok(to)
+			else if (to == node)
+				Ok(from)
+			else
+				Err(NotNeighbor)
 
 		graph.edges.iter().keep_oks(edge_to_neighbor).collect()
 	}
@@ -100,3 +105,25 @@ expect puzzle_input
 	|> Graph.parse()?
 	|> solve_part_one()?
 	== 972
+
+# The light with ID 1 goes at coordinates 47,30.
+# The light with ID 2 goes at coordinates 29,59.
+# The light with ID 3 goes at coordinates 56,35.
+#
+# Once the lighting system is correctly positioned, what are the coordinates of the light with ID 2026?
+
+known_coordinates = Dict.from_list([
+	(1, (47, 30)),
+	(2, (29, 59)),
+	(3, (56, 35)),
+])
+
+target = 2026
+
+solve_part_two : Graph -> Try(U64, _)
+solve_part_two = |_graph|
+	# TODO
+	# need to create an oriented grid,
+	# or find an oriented path from a known start to the target,
+	# to find its coordinates
+	crash "TODO"
