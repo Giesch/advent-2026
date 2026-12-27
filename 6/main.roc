@@ -25,13 +25,13 @@ Graph := {
 			from = U64.from_str(left)?
 			to = right.split_on(",").map_try(U64.from_str)?
 
-			$nodes = $nodes.insert(from)
+			$nodes->insert(from)
 			for to_node in to {
-				$nodes = $nodes.insert(to_node)
+				$nodes->insert(to_node)
 
 				# always sort edges on insert
 				edge = if (from < to_node) (from, to_node) else (to_node, from)
-				$edges = $edges.insert(edge)
+				$edges->insert(edge)
 			}
 		}
 
@@ -71,19 +71,21 @@ solve_part_one = |graph| {
 	var $border_nodes = graph.border_nodes()
 	var $just_added = $border_nodes
 	while $border_nodes.len() + 1 < graph.nodes.len() {
+		border_nodes = $border_nodes
 		new_neighbors = $just_added
 			.join_map(
 				|border_node| graph
 					.neighbors(border_node)
-					.keep_if(|b| !$border_nodes.contains(b)),
+					.keep_if(|b| !border_nodes.contains(b)),
 			)
 
-		$border_nodes = $border_nodes.union(new_neighbors)
+		$border_nodes->union(new_neighbors)
 		$just_added = new_neighbors
 	}
 
+	border_nodes = $border_nodes
 	graph.nodes.iter()
-		.keep_if(|n| !$border_nodes.contains(n))
+		.keep_if(|n| !border_nodes.contains(n))
 		.first()
 }
 

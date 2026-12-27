@@ -46,11 +46,11 @@ solve_part_one = |grid| {
 				for j in (i + 1)..<trees.len() {
 					left = trees.get(i) ?? crash "unreachable"
 					right = trees.get(j) ?? crash "unreachable"
-					$pairs = $pairs.append((left, right))
+					$pairs->append((left, right))
 				}
 			}
 
-			$tops = $tops.append($pairs)
+			$tops->append($pairs)
 		}
 
 		$tops
@@ -64,7 +64,7 @@ solve_part_one = |grid| {
 			match rows_of_pairs.get(bottom) {
 				Err(OutOfBounds) => {}
 				Ok(bottoms) => if bottoms.contains((left, right)) {
-					$squares = $squares.append({ top, bottom, left, right })
+					$squares->append({ top, bottom, left, right })
 				}
 			}
 		}
@@ -89,7 +89,7 @@ solve_part_two = |grid| {
 		for r in upper_left.0..<grid.len() {
 			for c in (upper_left.1 + 1)..<grid.len() { # assumes a square grid
 				if grid_has_tree_at((r, c)) {
-					$pairs = $pairs.append((upper_left, (r, c)))
+					$pairs->append((upper_left, (r, c)))
 				}
 			}
 		}

@@ -161,7 +161,7 @@ to_digits = |{ val, base }| {
 		$value = ($value - d) / base.to_u64()
 
 		digit = Digit.(d.to_u8_wrap())
-		$digits = $digits.append(digit)
+		$digits->append(digit)
 	}
 
 	if ($digits.is_empty()) return [0]
@@ -202,7 +202,7 @@ solve_part_one = |buttons| {
 		expand_button_chain = |(path, screen)|
 			buttons.map(|button| (path.append(button), screen.push_button(button)))
 
-		$paths = $paths.join_map(expand_button_chain)
+		$paths->join_map(expand_button_chain)
 		$states = $paths.map(|(_path, screen)| screen) |> Set.from_list
 	}
 

@@ -87,12 +87,13 @@ solve_part_two = |program| {
 	var $color_counts = Util.frequencies(program)
 
 	for _instruction in 0..<program.len() {
+		current = $current
 		best_color = $color_counts.to_list()
 			.keep_oks(|(color, count)| if (count > 0) Ok(color) else Err(Empty))
-			.sort_by_reversed(|color| $current.distance(color))
+			.sort_by_reversed(|color| current.distance(color))
 			.first() ?? crash "ran out of colors"
 
-		$color_counts = $color_counts.update(
+		$color_counts->update(
 			best_color,
 			|found| match found {
 				Ok(val) if val > 1 => Ok(val - 1)
